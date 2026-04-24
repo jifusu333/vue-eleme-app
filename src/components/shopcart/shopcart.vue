@@ -186,7 +186,15 @@
         if (this.totalPrice < this.minPrice) {
           return;
         }
-        window.alert(`支付${this.totalPrice}元`);
+        const foodsData = JSON.stringify(this.selectFoods);
+        this.$router.push({
+          path: '/payment',
+          query: {
+            foods: encodeURIComponent(foodsData),
+            goodsTotal: this.totalPrice,
+            deliveryPrice: this.deliveryPrice
+          }
+        });
       },
       addFood(target) {
         this.drop(target);

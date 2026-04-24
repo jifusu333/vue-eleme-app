@@ -1,0 +1,29 @@
+{
+  "errno": 0,
+  "data": [
+    {
+      "id": 1,
+      "name": "张三",
+      "phone": "138****1234",
+      "address": "北京市朝阳区建国路88号SOHO现代城A座1001室",
+      "isDefault": true,
+      "tag": "公司"
+    },
+    {
+      "id": 2,
+      "name": "张三",
+      "phone": "138****1234",
+      "address": "北京市海淀区中关村大街1号科技大厦B座508室",
+      "isDefault": false,
+      "tag": "家"
+    },
+    {
+      "id": 3,
+      "name": "李四",
+      "phone": "139****5678",
+      "address": "北京市西城区西单北大街130号大悦城F6层",
+      "isDefault": false,
+      "tag": "其他"
+    }
+  ]
+}

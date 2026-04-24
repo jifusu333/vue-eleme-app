@@ -1,9 +1,18 @@
 <template>
   <div>
+    <div class="search-wrapper">
+      <div class="search-box">
+        <i class="icon-search"></i>
+        <input type="text" v-model="searchKeyword" placeholder="搜索商品" @input="onSearch" @keyup.enter="onSearch">
+        <span class="clear-btn" v-show="searchKeyword" @click="clearSearch">
+          <i class="icon-close"></i>
+        </span>
+      </div>
+    </div>
     <div class="goods">
       <div class="menu-wrapper" ref="menuWrapper">
         <ul>
-          <li v-for="(item,index) in goods" class="menu-item" :class="{'current':currentIndex===index}"
+          <li v-for="(item,index) in displayGoods" class="menu-item" :class="{'current':currentIndex===index}"
               @click="selectMenu(index,$event)">
           <span class="text border-1px">
             <span v-show="item.type>0" class="icon" :class="classMap[item.type]"></span>{{item.name}}
@@ -12,8 +21,12 @@
         </ul>
       </div>
       <div class="foods-wrapper" ref="foodsWrapper">
-        <ul>
-          <li v-for="item in goods" class="food-list" ref="foodList">
+        <div class="no-result" v-if="isSearching && searchResult.length === 0">
+          <i class="icon-info"></i>
+          <span>商品未拥有</span>
+        </div>
+        <ul v-else>
+          <li v-for="(item,index) in displayGoods" class="food-list" ref="foodList">
             <h1 class="title">{{item.name}}</h1>
             <ul>
               <li @click="selectFood(food,$event)" v-for="food in item.foods" class="food-item border-1px">
@@ -66,7 +79,10 @@
         goods: [],
         listHeight: [],
         scrollY: 0,
-        selectedFood: {}
+        selectedFood: {},
+        searchKeyword: '',
+        searchResult: [],
+        isSearching: false
       };
     },
     computed: {
@@ -90,6 +106,12 @@
           });
         });
         return foods;
+      },
+      displayGoods() {
+        if (this.isSearching && this.searchResult.length > 0) {
+          return this.searchResult;
+        }
+        return this.goods;
       }
     },
     created() {
@@ -132,6 +154,51 @@
       },
       addFood(target) {
         this._drop(target);
+      },
+      onSearch() {
+        if (!this.searchKeyword.trim()) {
+          this.isSearching = false;
+          this.searchResult = [];
+          this.$nextTick(() => {
+            this._initScroll();
+            this._calculateHeight();
+          });
+          return;
+        }
+
+        this.isSearching = true;
+        const keyword = this.searchKeyword.trim().toLowerCase();
+        const result = [];
+
+        this.goods.forEach((category) => {
+          const matchedFoods = category.foods.filter((food) => {
+            return food.name.toLowerCase().indexOf(keyword) > -1 ||
+                   (food.description && food.description.toLowerCase().indexOf(keyword) > -1);
+          });
+
+          if (matchedFoods.length > 0) {
+            result.push({
+              name: category.name,
+              type: category.type,
+              foods: matchedFoods
+            });
+          }
+        });
+
+        this.searchResult = result;
+        this.$nextTick(() => {
+          this._initScroll();
+          this._calculateHeight();
+        });
+      },
+      clearSearch() {
+        this.searchKeyword = '';
+        this.isSearching = false;
+        this.searchResult = [];
+        this.$nextTick(() => {
+          this._initScroll();
+          this._calculateHeight();
+        });
       },
       _drop(target) {
         // 体验优化,异步执行下落动画
@@ -278,4 +345,73 @@
             position: absolute
             right: 0
             bottom: 12px
+
+  .search-wrapper
+    position: absolute
+    top: 174px
+    left: 0
+    right: 0
+    height: 44px
+    padding: 0 12px
+    background: #fff
+    display: flex
+    align-items: center
+    z-index: 10
+    border-bottom: 1px solid rgba(7, 17, 27, 0.1)
+
+    .search-box
+      flex: 1
+      display: flex
+      align-items: center
+      height: 32px
+      background: #f3f5f7
+      border-radius: 16px
+      padding: 0 12px
+
+      .icon-search
+        font-size: 14px
+        color: rgb(147, 153, 159)
+        margin-right: 8px
+
+      input
+        flex: 1
+        height: 100%
+        background: transparent
+        border: none
+        outline: none
+        font-size: 14px
+        color: rgb(7, 17, 27)
+
+        &::placeholder
+          color: rgb(147, 153, 159)
+
+      .clear-btn
+        width: 20px
+        height: 20px
+        display: flex
+        align-items: center
+        justify-content: center
+
+        .icon-close
+          font-size: 14px
+          color: rgb(147, 153, 159)
+
+  .goods
+    top: 218px
+
+  .no-result
+    display: flex
+    flex-direction: column
+    align-items: center
+    justify-content: center
+    height: 200px
+    color: rgb(147, 153, 159)
+
+    .icon-info
+      font-size: 48px
+      margin-bottom: 12px
+      color: rgb(240, 20, 20)
+
+    span
+      font-size: 14px
 </style>
