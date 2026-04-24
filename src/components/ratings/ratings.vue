@@ -35,8 +35,11 @@
             <div class="rating-stars">
               <div class="star-title">整体评分</div>
               <div class="star-selector">
-                <span v-for="i in 5" :key="i" class="star-item" @click="selectStar(i)">
-                  <i :class="i <= newRating.score ? 'icon-star' : 'icon-star_border'"></i>
+                <span v-for="i in 5" :key="i" class="star-item" 
+                      @click="selectStar(i)" 
+                      @mouseenter="hoverStar(i)"
+                      @mouseleave="resetHover">
+                  <i :class="getStarClass(i)"></i>
                 </span>
                 <span class="star-text">{{starText}}</span>
               </div>
@@ -66,12 +69,15 @@
                     :ratings="ratings"></ratingselect>
       <div class="rating-wrapper">
         <ul>
-          <li v-for="rating in ratings" v-show="needShow(rating.rateType, rating.text)" class="rating-item">
+          <li v-for="(rating, index) in ratings" v-show="needShow(rating.rateType, rating.text)" class="rating-item" :class="{'is-new': rating.isNew}">
             <div class="avatar">
               <img width="28" height="28" :src="rating.avatar">
             </div>
             <div class="content">
-              <h1 class="name">{{rating.username}}</h1>
+              <h1 class="name">
+                {{rating.username}}
+                <span class="new-badge" v-if="rating.isNew">最新</span>
+              </h1>
               <div class="star-wrapper">
                 <star :size="24" :score="rating.score"></star>
                 <span class="delivery" v-show="rating.deliveryTime">{{rating.deliveryTime}}</span>
@@ -119,13 +125,15 @@
           score: 5,
           rateType: 0,
           text: ''
-        }
+        },
+        hoverScore: 0
       };
     },
     computed: {
       starText() {
         const texts = ['', '非常差', '差', '一般', '好', '非常好'];
-        return texts[this.newRating.score] || '';
+        const displayScore = this.hoverScore > 0 ? this.hoverScore : this.newRating.score;
+        return texts[displayScore] || '';
       }
     },
     created() {
@@ -184,6 +192,16 @@
       selectStar(score) {
         this.newRating.score = score;
       },
+      hoverStar(score) {
+        this.hoverScore = score;
+      },
+      resetHover() {
+        this.hoverScore = 0;
+      },
+      getStarClass(starIndex) {
+        const displayScore = this.hoverScore > 0 ? this.hoverScore : this.newRating.score;
+        return starIndex <= displayScore ? 'icon-star' : 'icon-star_border';
+      },
       selectRatingType(type) {
         this.newRating.rateType = type;
       },
@@ -213,8 +231,13 @@
           rateType: this.newRating.rateType,
           text: this.newRating.text,
           avatar: 'http://static.galileo.xiaojukeji.com/static/tms/default_header.png',
-          recommend: []
+          recommend: [],
+          isNew: true
         };
+
+        this.ratings.forEach(r => {
+          r.isNew = false;
+        });
 
         this.ratings.unshift(newRating);
 
@@ -378,6 +401,25 @@
             line-height: 12px
             font-size: 10px
             color: rgb(147, 153, 159)
+
+        &.is-new
+          background: rgba(240, 20, 20, 0.03)
+          margin: 0 -18px
+          padding-left: 18px
+          padding-right: 18px
+          border-left: 3px solid rgb(240, 20, 20)
+
+          .content
+            .name
+              .new-badge
+                display: inline-block
+                padding: 0 6px
+                margin-left: 8px
+                background: linear-gradient(135deg, rgb(240, 20, 20), rgb(255, 100, 100))
+                color: #fff
+                font-size: 8px
+                border-radius: 2px
+                vertical-align: middle
 
     .add-rating-section
       padding: 0 18px
