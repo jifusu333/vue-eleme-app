@@ -241,7 +241,7 @@ export default {
     },
     confirmPay() {
       if (!this.selectedAddress.id) {
-        alert('请选择收货地址');
+        window.alert('请选择收货地址');
         return;
       }
       this.showPaySuccess = true;
