@@ -197,11 +197,11 @@
       },
       submitRating() {
         if (!this.newRating.text.trim()) {
-          alert('请输入评价内容');
+          window.alert('请输入评价内容');
           return;
         }
         if (this.newRating.text.length > 200) {
-          alert('评价内容不能超过200字');
+          window.alert('评价内容不能超过200字');
           return;
         }
 
@@ -231,7 +231,7 @@
           }
         });
 
-        alert('评价提交成功！');
+        window.alert('评价提交成功！');
       }
     },
     filters: {

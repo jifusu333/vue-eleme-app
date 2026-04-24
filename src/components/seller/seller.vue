@@ -234,7 +234,6 @@
           isSelf: true
         });
 
-        const inputText = this.chatInput.trim();
         this.chatInput = '';
 
         this.$nextTick(() => {
