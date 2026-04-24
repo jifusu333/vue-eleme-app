@@ -25,6 +25,43 @@
         </div>
       </div>
       <split></split>
+      <div class="add-rating-section">
+        <div class="add-rating-btn" @click="toggleRatingPanel">
+          <i class="icon-edit"></i>
+          <span>发表评价</span>
+        </div>
+        <transition name="slide-down">
+          <div class="rating-panel" v-show="showRatingPanel">
+            <div class="rating-stars">
+              <div class="star-title">整体评分</div>
+              <div class="star-selector">
+                <span v-for="i in 5" :key="i" class="star-item" @click="selectStar(i)">
+                  <i :class="i <= newRating.score ? 'icon-star' : 'icon-star_border'"></i>
+                </span>
+                <span class="star-text">{{starText}}</span>
+              </div>
+            </div>
+            <div class="rating-type">
+              <span class="type-title">评价类型</span>
+              <div class="type-options">
+                <span class="type-item" :class="{'active': newRating.rateType === 0}" @click="selectRatingType(0)">好评</span>
+                <span class="type-item" :class="{'active': newRating.rateType === 1}" @click="selectRatingType(1)">差评</span>
+              </div>
+            </div>
+            <div class="rating-textarea">
+              <textarea v-model="newRating.text" placeholder="写下您对本次消费的评价..."></textarea>
+              <div class="textarea-footer">
+                <span class="char-count">{{newRating.text.length}}/200</span>
+              </div>
+            </div>
+            <div class="rating-actions">
+              <span class="cancel-btn" @click="cancelRating">取消</span>
+              <span class="submit-btn" @click="submitRating">提交评价</span>
+            </div>
+          </div>
+        </transition>
+      </div>
+      <split></split>
       <ratingselect @select="selectRating" @toggle="toggleContent" :selectType="selectType" :onlyContent="onlyContent"
                     :ratings="ratings"></ratingselect>
       <div class="rating-wrapper">
@@ -76,8 +113,20 @@
       return {
         ratings: [],
         selectType: ALL,
-        onlyContent: true
+        onlyContent: true,
+        showRatingPanel: false,
+        newRating: {
+          score: 5,
+          rateType: 0,
+          text: ''
+        }
       };
+    },
+    computed: {
+      starText() {
+        const texts = ['', '非常差', '差', '一般', '好', '非常好'];
+        return texts[this.newRating.score] || '';
+      }
     },
     created() {
       // this.$http.get('/api/ratings').then((response) => {
@@ -123,6 +172,66 @@
         this.$nextTick(() => {
           this.scroll.refresh();
         });
+      },
+      toggleRatingPanel() {
+        this.showRatingPanel = !this.showRatingPanel;
+        this.$nextTick(() => {
+          if (this.scroll) {
+            this.scroll.refresh();
+          }
+        });
+      },
+      selectStar(score) {
+        this.newRating.score = score;
+      },
+      selectRatingType(type) {
+        this.newRating.rateType = type;
+      },
+      cancelRating() {
+        this.showRatingPanel = false;
+        this.newRating = {
+          score: 5,
+          rateType: 0,
+          text: ''
+        };
+      },
+      submitRating() {
+        if (!this.newRating.text.trim()) {
+          alert('请输入评价内容');
+          return;
+        }
+        if (this.newRating.text.length > 200) {
+          alert('评价内容不能超过200字');
+          return;
+        }
+
+        const newRating = {
+          username: '用户****',
+          rateTime: Date.now(),
+          deliveryTime: '',
+          score: this.newRating.score,
+          rateType: this.newRating.rateType,
+          text: this.newRating.text,
+          avatar: 'http://static.galileo.xiaojukeji.com/static/tms/default_header.png',
+          recommend: []
+        };
+
+        this.ratings.unshift(newRating);
+
+        this.showRatingPanel = false;
+        this.newRating = {
+          score: 5,
+          rateType: 0,
+          text: ''
+        };
+
+        this.$nextTick(() => {
+          if (this.scroll) {
+            this.scroll.refresh();
+          }
+        });
+
+        alert('评价提交成功！');
       }
     },
     filters: {
@@ -269,4 +378,132 @@
             line-height: 12px
             font-size: 10px
             color: rgb(147, 153, 159)
+
+    .add-rating-section
+      padding: 0 18px
+
+      .add-rating-btn
+        display: flex
+        align-items: center
+        justify-content: center
+        padding: 12px 0
+        color: rgb(0, 160, 220)
+        font-size: 14px
+
+        .icon-edit
+          margin-right: 6px
+
+      .rating-panel
+        padding: 12px 0
+        border-top: 1px solid rgba(7, 17, 27, 0.1)
+
+        .rating-stars
+          display: flex
+          align-items: center
+          margin-bottom: 12px
+
+          .star-title
+            font-size: 12px
+            color: rgb(7, 17, 27)
+            margin-right: 12px
+
+          .star-selector
+            display: flex
+            align-items: center
+
+            .star-item
+              margin-right: 4px
+
+              .icon-star
+                color: rgb(255, 153, 0)
+                font-size: 20px
+
+              .icon-star_border
+                color: rgb(147, 153, 159)
+                font-size: 20px
+
+            .star-text
+              margin-left: 8px
+              font-size: 12px
+              color: rgb(255, 153, 0)
+
+        .rating-type
+          display: flex
+          align-items: center
+          margin-bottom: 12px
+
+          .type-title
+            font-size: 12px
+            color: rgb(7, 17, 27)
+            margin-right: 12px
+
+          .type-options
+            display: flex
+
+            .type-item
+              padding: 4px 12px
+              border: 1px solid rgba(7, 17, 27, 0.1)
+              border-radius: 12px
+              font-size: 12px
+              color: rgb(147, 153, 159)
+              margin-right: 8px
+
+              &.active
+                background: rgba(240, 20, 20, 0.1)
+                border-color: rgba(240, 20, 20, 0.5)
+                color: rgb(240, 20, 20)
+
+        .rating-textarea
+          margin-bottom: 12px
+
+          textarea
+            width: 100%
+            height: 80px
+            padding: 10px
+            border: 1px solid rgba(7, 17, 27, 0.1)
+            border-radius: 4px
+            font-size: 14px
+            color: rgb(7, 17, 27)
+            resize: none
+            outline: none
+
+            &::placeholder
+              color: rgb(147, 153, 159)
+
+            &:focus
+              border-color: rgba(0, 160, 220, 0.5)
+
+          .textarea-footer
+            display: flex
+            justify-content: flex-end
+            margin-top: 6px
+
+            .char-count
+              font-size: 10px
+              color: rgb(147, 153, 159)
+
+        .rating-actions
+          display: flex
+          justify-content: flex-end
+
+          .cancel-btn
+            padding: 8px 20px
+            font-size: 14px
+            color: rgb(147, 153, 159)
+            margin-right: 12px
+
+          .submit-btn
+            padding: 8px 20px
+            background: rgb(240, 20, 20)
+            color: #fff
+            font-size: 14px
+            border-radius: 16px
+
+  .slide-down-enter-active, .slide-down-leave-active
+    transition: all 0.3s
+
+  .slide-down-enter, .slide-down-leave-active
+    max-height: 0
+    opacity: 0
+    overflow: hidden
 </style>

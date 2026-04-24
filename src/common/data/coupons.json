@@ -1,0 +1,29 @@
+{
+  "errno": 0,
+  "data": [
+    {
+      "id": 1,
+      "name": "新用户专享券",
+      "discount": 10,
+      "minPrice": 30,
+      "validUntil": "2026-12-31",
+      "description": "满30减10"
+    },
+    {
+      "id": 2,
+      "name": "满减优惠券",
+      "discount": 5,
+      "minPrice": 25,
+      "validUntil": "2026-12-31",
+      "description": "满25减5"
+    },
+    {
+      "id": 3,
+      "name": "会员专享券",
+      "discount": 15,
+      "minPrice": 50,
+      "validUntil": "2026-12-31",
+      "description": "满50减15"
+    }
+  ]
+}
